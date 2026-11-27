@@ -1,0 +1,10 @@
+[Unit]
+Description=Tägliche restic-Sicherung
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+# Verpasste Läufe (LXC war aus) beim nächsten Start nachholen
+Persistent=true
+
+[Install]
+WantedBy=timers.target

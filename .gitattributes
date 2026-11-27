@@ -1,0 +1,2 @@
+# Linux-Zeilenenden erzwingen, sonst laufen Skripte im LXC nicht
+* text=auto eol=lf

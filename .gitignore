@@ -1,0 +1,7 @@
+# Geheimnisse gehören nicht ins öffentliche Repo
+.restic-pw
+*.pw
+.env
+*.key
+id_*
+!id_*.pub
