@@ -12,7 +12,25 @@ Projekt im Lernfeld 10 (12ITS), Team: Julian, Elia, Jan.
 
 > **Keine Passwörter im Repo.** Das restic-Passwort liegt nur in `/root/.restic-pw` (chmod 600) und im Passwortmanager.
 
-## Einrichtung
+## Schnelleinrichtung mit Skripten
+
+Die LXC selbst werden nicht per Skript angelegt (das ginge nur auf dem Proxmox-Host). Die Skripte richten zwei **vorhandene** LXC ein:
+
+| Skript | Wo ausführen (als root) | Was es tut |
+| --- | --- | --- |
+| `setup/setup-quelle.sh <Ziel-IP> [Projektordner]` | Webserver-LXC | restic installieren, SSH-Schlüssel + Config, Passwort abfragen, Repository anlegen, Skript + Timer installieren, erste Sicherung |
+| `setup/setup-ziel.sh "<öffentlicher Schlüssel>"` | Ziel-LXC | SSH-Server, Benutzer `backup` (ohne Passwort/sudo), `/srv/restic/web`, Schlüssel mit `restrict` eintragen |
+
+Ablauf:
+
+1. Repo in **beiden** LXC klonen: `git clone https://github.com/g0dlike2x/SchuleBackup.git && cd SchuleBackup`
+2. Im Webserver-LXC: `./setup/setup-quelle.sh <IP-Ziel-LXC> /opt/webstack` – das Skript zeigt einen Befehl an und wartet.
+3. Diesen Befehl im Ziel-LXC ausführen (`./setup/setup-ziel.sh "ssh-ed25519 …"`), dann im Webserver-LXC Enter drücken.
+4. Passwort vergeben und **sofort im Passwortmanager speichern**.
+
+Beide Skripte kann man mehrfach ausführen; was schon eingerichtet ist, wird übersprungen.
+
+## Einrichtung von Hand
 
 **Ziel-LXC:** Benutzer `backup` ohne sudo anlegen, Verzeichnis `/srv/restic/web` erstellen.
 
