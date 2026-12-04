@@ -1,7 +1,7 @@
 #!/bin/bash
 # Einrichtung des ZIEL-LXC (dort, wo die Sicherungen liegen).
 # Als root im Ziel-LXC ausführen:
-#   ./setup-ziel.sh "ssh-ed25519 AAAA... root@webserver"
+#   ./setup/setup-ziel.sh "ssh-ed25519 AAAA... root@webserver"
 # Den Schlüssel gibt setup-quelle.sh auf dem Webserver-LXC aus.
 set -euo pipefail
 
@@ -19,10 +19,24 @@ apt-get install -y -qq openssh-server
 systemctl enable --now ssh
 
 echo "==> Benutzer '$BENUTZER' anlegen (ohne sudo)"
+# Debian und Ubuntu haben bereits einen System-Benutzer 'backup'
+# (Home /var/backups, Shell /usr/sbin/nologin). Er wird weiterverwendet.
 if ! id "$BENUTZER" &>/dev/null; then
-  useradd --create-home --shell /bin/bash "$BENUTZER"
+  useradd --create-home --shell /usr/sbin/nologin "$BENUTZER"
   passwd --lock "$BENUTZER" >/dev/null   # Anmeldung nur per Schlüssel
 fi
+
+echo "==> SSH-Zugang von '$BENUTZER' auf SFTP beschränken"
+# internal-sftp läuft im SSH-Server selbst und braucht keine Login-Shell,
+# deshalb funktioniert es auch mit nologin. Andere Befehle sind gesperrt.
+SSHD_REGEL="/etc/ssh/sshd_config.d/70-backup-sftp.conf"
+if grep -qiE '^\s*Include\s+/etc/ssh/sshd_config\.d/' /etc/ssh/sshd_config; then
+  printf 'Match User %s\n  ForceCommand internal-sftp\n' "$BENUTZER" > "$SSHD_REGEL"
+elif ! grep -qx "Match User $BENUTZER" /etc/ssh/sshd_config; then
+  printf '\nMatch User %s\n  ForceCommand internal-sftp\n' "$BENUTZER" >> /etc/ssh/sshd_config
+fi
+sshd -t
+systemctl reload ssh
 
 echo "==> Sicherungsverzeichnis $VERZEICHNIS anlegen"
 mkdir -p "$VERZEICHNIS"

@@ -19,7 +19,7 @@ Die LXC selbst werden nicht per Skript angelegt (das ginge nur auf dem Proxmox-H
 | Skript | Wo ausführen (als root) | Was es tut |
 | --- | --- | --- |
 | `setup/setup-quelle.sh <Ziel-IP> [Projektordner]` | Webserver-LXC | restic installieren, SSH-Schlüssel + Config, Passwort abfragen, Repository anlegen, Skript + Timer installieren, erste Sicherung |
-| `setup/setup-ziel.sh "<öffentlicher Schlüssel>"` | Ziel-LXC | SSH-Server, Benutzer `backup` (ohne Passwort/sudo), `/srv/restic/web`, Schlüssel mit `restrict` eintragen |
+| `setup/setup-ziel.sh "<öffentlicher Schlüssel>"` | Ziel-LXC | SSH-Server, Benutzer `backup` (ohne Passwort/sudo, nur SFTP), `/srv/restic/web`, Schlüssel mit `restrict` eintragen |
 
 Ablauf:
 
@@ -32,7 +32,14 @@ Beide Skripte kann man mehrfach ausführen; was schon eingerichtet ist, wird üb
 
 ## Einrichtung von Hand
 
-**Ziel-LXC:** Benutzer `backup` ohne sudo anlegen, Verzeichnis `/srv/restic/web` erstellen.
+**Ziel-LXC:** Benutzer `backup` ohne sudo verwenden (gibt es unter Debian/Ubuntu schon als System-Benutzer mit `nologin`), Verzeichnis `/srv/restic/web` erstellen. Damit restic trotz `nologin` per SFTP zugreifen kann, in `/etc/ssh/sshd_config.d/70-backup-sftp.conf` eintragen:
+
+```
+Match User backup
+  ForceCommand internal-sftp
+```
+
+Danach `systemctl reload ssh`.
 
 **Quell-LXC (Webserver):**
 

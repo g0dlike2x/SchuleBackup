@@ -50,7 +50,7 @@ echo
 echo "------------------------------------------------------------------"
 echo "Im ZIEL-LXC als root ausführen:"
 echo
-echo "  ./setup-ziel.sh \"$(cat "$SCHLUESSEL.pub")\""
+echo "  ./setup/setup-ziel.sh \"$(cat "$SCHLUESSEL.pub")\""
 echo "------------------------------------------------------------------"
 read -r -p "Danach hier Enter drücken ... "
 
